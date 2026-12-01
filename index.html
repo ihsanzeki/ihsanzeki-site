@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İhsan Studio — Bağımsız Mobil Uygulama Geliştiricisi</title>
+  <meta name="description" content="Günlük hayatı kolaylaştıran iOS ve Android mobil uygulamalar geliştiren bağımsız geliştirici portföyü." />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Prevent FOUC (Theme Flash) -->
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+    /* Subtle Stripe/Apple style background grid */
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(99, 102, 241, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .dark .bg-grid-pattern {
+      background-image: radial-gradient(rgba(129, 140, 248, 0.1) 1px, transparent 1px);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.4);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 antialiased transition-colors duration-300 selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-400">
+
+  <!-- ==================== NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 w-full border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex h-16 items-center justify-between">
+        <!-- Logo / Brand -->
+        <a href="#top" onclick="closeLegalView()" class="flex items-center gap-2.5 group">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-500/25 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <span class="font-display font-bold text-lg tracking-tight text-zinc-900 dark:text-white">
+            İhsan<span class="text-indigo-600 dark:text-indigo-400">.dev</span>
+          </span>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-600 dark:text-zinc-400">
+          <a href="#about" onclick="closeLegalView()" class="hover:text-zinc-900 dark:hover:text-white transition-colors" data-i18n="nav_about">Hakkımda</a>
+          <a href="#apps" onclick="closeLegalView()" class="hover:text-zinc-900 dark:hover:text-white transition-colors" data-i18n="nav_apps">Uygulamalarım</a>
+          <a href="#contact" onclick="closeLegalView()" class="hover:text-zinc-900 dark:hover:text-white transition-colors" data-i18n="nav_contact">İletişim</a>
+          <a href="#privacy-policy" class="hover:text-zinc-900 dark:hover:text-white transition-colors" data-i18n="nav_privacy">Gizlilik Politikası</a>
+        </nav>
+
+        <!-- Controls: Language, Theme & Mobile Menu -->
+        <div class="flex items-center gap-2">
+          <!-- Language Switcher -->
+          <button id="langToggle" onclick="toggleLanguage()" aria-label="Change Language"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+            <svg class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+            </svg>
+            <span id="langLabel">TR / EN</span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button id="themeToggle" onclick="toggleTheme()" aria-label="Toggle Dark Mode"
+            class="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg class="w-4 h-4 block dark:hidden text-zinc-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+
+          <!-- Mobile Hamburger -->
+          <button id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Menu"
+            class="md:hidden p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobileMenu" class="hidden md:hidden pb-4 pt-2 border-t border-zinc-100 dark:border-zinc-800/70 space-y-1">
+        <a href="#about" onclick="closeMobileAndLegal()" class="block px-3 py-2 rounded-lg text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900" data-i18n="nav_about">Hakkımda</a>
+        <a href="#apps" onclick="closeMobileAndLegal()" class="block px-3 py-2 rounded-lg text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900" data-i18n="nav_apps">Uygulamalarım</a>
+        <a href="#contact" onclick="closeMobileAndLegal()" class="block px-3 py-2 rounded-lg text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900" data-i18n="nav_contact">İletişim</a>
+        <a href="#privacy-policy" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900" data-i18n="nav_privacy">Gizlilik Politikası</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN PORTFOLIO CONTENT ==================== -->
+  <main id="mainContent">
+
+    <!-- B. HERO SECTION -->
+    <section id="top" class="relative overflow-hidden bg-grid-pattern pt-16 pb-20 sm:pt-24 sm:pb-28 border-b border-zinc-200/70 dark:border-zinc-800/70">
+      <!-- Radial Glow -->
+      <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-80 w-[42rem] rounded-full bg-indigo-500/15 dark:bg-indigo-500/10 blur-3xl"></div>
+
+      <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50/80 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-xs font-medium mb-6">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-500 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-600 dark:bg-indigo-400"></span>
+          </span>
+          <span data-i18n="hero_badge">Bağımsız iOS & Android Geliştiricisi</span>
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-zinc-900 dark:text-white leading-[1.12]" data-i18n="hero_title">
+          Günlük Hayatı Kolaylaştıran Mobil Uygulamalar Geliştiriyorum
+        </h1>
+
+        <p class="mt-6 text-base sm:text-lg text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto leading-relaxed" data-i18n="hero_subtitle">
+          Merhaba, ben İhsan. Kurumsal yönetim tecrübemi modern mobil teknolojilerle (React Native, Expo, Node.js) birleştirerek pratik ve kullanıcı odaklı iOS/Android uygulamaları geliştiriyorum.
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <a href="#apps" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-semibold text-sm shadow-sm hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all hover:-translate-y-0.5">
+            <span data-i18n="hero_cta_apps">Uygulamalarımı İncele</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </a>
+          <a href="#contact" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 font-semibold text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span data-i18n="hero_cta_contact">İletişime Geç</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- C. APP SHOWCASE SECTION -->
+    <section id="apps" class="py-20 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400" data-i18n="apps_eyebrow">Portföy</span>
+          <h2 class="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white" data-i18n="apps_title">
+            Geliştirdiğim Uygulamalar
+          </h2>
+        </div>
+        <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-md" data-i18n="apps_desc">
+          Gerçek ihtiyaçlardan doğan, sade arayüzlü ve performans odaklı iOS & Android projeleri.
+        </p>
+      </div>
+
+      <!-- Apps Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-7">
+
+        <!-- APP 1: SplitAndTravel -->
+        <article class="group flex flex-col justify-between rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 shadow-sm hover:shadow-xl hover:shadow-zinc-200/50 dark:hover:shadow-black/40 hover:border-indigo-300 dark:hover:border-indigo-500/40 transition-all duration-300">
+          <div>
+            <!-- Header: Icon + Status -->
+            <div class="flex items-start justify-between gap-4">
+              <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+                <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/20">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                <span data-i18n="status_live">Yayında</span>
+              </span>
+            </div>
+
+            <h3 class="mt-5 font-display text-xl font-bold text-zinc-900 dark:text-white">SplitAndTravel</h3>
+            <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed" data-i18n="app1_desc">
+              Arkadaş grupları ve seyahatler için ortak harcama takibi ve adil bakiye hesaplama uygulaması.
+            </p>
+
+            <!-- Tech Stack Badges -->
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">React Native</span>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">Expo</span>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">Firebase</span>
+            </div>
+
+            <!-- Screenshot Preview Strip -->
+            <div class="mt-5 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400" data-i18n="screenshots_label">Ekran Görüntüleri</span>
+                <button onclick="openPreviewModal('splitandtravel')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+                  <span data-i18n="preview_btn">Önizle</span>
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </button>
+              </div>
+              <div onclick="openPreviewModal('splitandtravel')" class="grid grid-cols-3 gap-2 cursor-pointer">
+                <div class="h-14 rounded-lg bg-gradient-to-b from-emerald-500/20 to-emerald-500/5 border border-emerald-500/20 p-1.5 flex flex-col justify-between">
+                  <div class="h-1.5 w-8 rounded bg-emerald-500/50"></div>
+                  <div class="space-y-1">
+                    <div class="h-1.5 w-full rounded bg-zinc-300 dark:bg-zinc-700"></div>
+                    <div class="h-1.5 w-2/3 rounded bg-zinc-300 dark:bg-zinc-700"></div>
+                  </div>
+                </div>
+                <div class="h-14 rounded-lg bg-gradient-to-b from-teal-500/20 to-teal-500/5 border border-teal-500/20 p-1.5 flex flex-col justify-between">
+                  <div class="h-3 w-3 rounded-full bg-teal-500/40"></div>
+                  <div class="h-2 w-full rounded bg-teal-500/30"></div>
+                </div>
+                <div class="h-14 rounded-lg bg-gradient-to-b from-zinc-200 dark:from-zinc-800 to-transparent border border-zinc-300/60 dark:border-zinc-700 p-1.5 flex items-center justify-center text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                  +2
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Store Buttons & Privacy -->
+          <div class="mt-6 pt-5 border-t border-zinc-100 dark:border-zinc-800/80 space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <a href="https://play.google.com/store" target="_blank" rel="noopener noreferrer"
+                class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-800 text-white text-xs font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-700 transition-colors">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.61-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 010 1.73l-2.808 1.626L15.206 12l2.493-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>
+                <span>Google Play</span>
+              </a>
+              <a href="https://apps.apple.com" target="_blank" rel="noopener noreferrer"
+                class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 text-xs font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/></svg>
+                <span>App Store</span>
+              </a>
+            </div>
+            <div class="flex justify-center">
+              <a href="#privacy-policy" onclick="setPrivacyAppContext('SplitAndTravel')" class="text-xs text-zinc-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 underline underline-offset-4 transition-colors" data-i18n="app_privacy_link">
+                Uygulama Gizlilik Politikası
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- APP 2: KelimeBulucu -->
+        <article class="group flex flex-col justify-between rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 shadow-sm hover:shadow-xl hover:shadow-zinc-200/50 dark:hover:shadow-black/40 hover:border-indigo-300 dark:hover:border-indigo-500/40 transition-all duration-300">
+          <div>
+            <div class="flex items-start justify-between gap-4">
+              <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white shadow-md shadow-amber-500/20">
+                <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/20">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                <span data-i18n="status_live">Yayında</span>
+              </span>
+            </div>
+
+            <h3 class="mt-5 font-display text-xl font-bold text-zinc-900 dark:text-white">KelimeBulucu</h3>
+            <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed" data-i18n="app2_desc">
+              Türkçe ve İngilizce kelime oyunları (Scrabble, Wordle) için gelişmiş kelime türetme ve bulma asistanı.
+            </p>
+
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">React Native</span>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">SQLite</span>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">TypeScript</span>
+            </div>
+
+            <div class="mt-5 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400" data-i18n="screenshots_label">Ekran Görüntüleri</span>
+                <button onclick="openPreviewModal('kelimebulucu')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+                  <span data-i18n="preview_btn">Önizle</span>
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </button>
+              </div>
+              <div onclick="openPreviewModal('kelimebulucu')" class="grid grid-cols-3 gap-2 cursor-pointer">
+                <div class="h-14 rounded-lg bg-gradient-to-b from-amber-500/20 to-amber-500/5 border border-amber-500/20 p-1.5 grid grid-cols-3 gap-0.5 items-center">
+                  <div class="h-3 rounded-sm bg-amber-500/50"></div>
+                  <div class="h-3 rounded-sm bg-emerald-500/50"></div>
+                  <div class="h-3 rounded-sm bg-zinc-300 dark:bg-zinc-700"></div>
+                  <div class="h-3 rounded-sm bg-zinc-300 dark:bg-zinc-700"></div>
+                  <div class="h-3 rounded-sm bg-amber-500/50"></div>
+                  <div class="h-3 rounded-sm bg-emerald-500/50"></div>
+                </div>
+                <div class="h-14 rounded-lg bg-gradient-to-b from-orange-500/20 to-orange-500/5 border border-orange-500/20 p-1.5 flex flex-col justify-between">
+                  <div class="h-2 w-full rounded bg-orange-500/30"></div>
+                  <div class="h-1.5 w-3/4 rounded bg-zinc-300 dark:bg-zinc-700"></div>
+                </div>
+                <div class="h-14 rounded-lg bg-gradient-to-b from-zinc-200 dark:from-zinc-800 to-transparent border border-zinc-300/60 dark:border-zinc-700 p-1.5 flex items-center justify-center text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                  +2
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-zinc-100 dark:border-zinc-800/80 space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <a href="https://play.google.com/store" target="_blank" rel="noopener noreferrer"
+                class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-800 text-white text-xs font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-700 transition-colors">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.61-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 010 1.73l-2.808 1.626L15.206 12l2.493-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>
+                <span>Google Play</span>
+              </a>
+              <div class="relative flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/40 text-zinc-400 dark:text-zinc-500 text-xs font-semibold cursor-not-allowed">
+                <span>App Store</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[9px] font-bold uppercase" data-i18n="coming_soon">Yakında</span>
+              </div>
+            </div>
+            <div class="flex justify-center">
+              <a href="#privacy-policy" onclick="setPrivacyAppContext('KelimeBulucu')" class="text-xs text-zinc-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 underline underline-offset-4 transition-colors" data-i18n="app_privacy_link">
+                Uygulama Gizlilik Politikası
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- APP 3: Koşu Asistanı -->
+        <article class="group flex flex-col justify-between rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 shadow-sm hover:shadow-xl hover:shadow-zinc-200/50 dark:hover:shadow-black/40 hover:border-indigo-300 dark:hover:border-indigo-500/40 transition-all duration-300">
+          <div>
+            <div class="flex items-start justify-between gap-4">
+              <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+                <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400 border border-amber-200/80 dark:border-amber-500/20">
+                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                <span data-i18n="status_soon">Yakında</span>
+              </span>
+            </div>
+
+            <h3 class="mt-5 font-display text-xl font-bold text-zinc-900 dark:text-white">Koşu Asistanı</h3>
+            <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed" data-i18n="app3_desc">
+              Apartman ve site yönetimleri için şeffaf aidat takibi, QR/GPS personel kontrolü ve plaka tanıma destekli dijital yönetim çözümü.
+            </p>
+
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">React Native</span>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">Node.js</span>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">QR / GPS</span>
+            </div>
+
+            <div class="mt-5 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400" data-i18n="screenshots_label">Ekran Görüntüleri</span>
+                <button onclick="openPreviewModal('kosuasistani')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+                  <span data-i18n="preview_btn">Önizle</span>
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </button>
+              </div>
+              <div onclick="openPreviewModal('kosuasistani')" class="grid grid-cols-3 gap-2 cursor-pointer">
+                <div class="h-14 rounded-lg bg-gradient-to-b from-indigo-500/20 to-indigo-500/5 border border-indigo-500/20 p-1.5 flex flex-col justify-between">
+                  <div class="h-2 w-10 rounded bg-indigo-500/40"></div>
+                  <div class="h-4 w-full rounded bg-zinc-200 dark:bg-zinc-800"></div>
+                </div>
+                <div class="h-14 rounded-lg bg-gradient-to-b from-violet-500/20 to-violet-500/5 border border-violet-500/20 p-1.5 flex items-center justify-center">
+                  <div class="h-7 w-7 rounded border-2 border-dashed border-violet-500/60"></div>
+                </div>
+                <div class="h-14 rounded-lg bg-gradient-to-b from-zinc-200 dark:from-zinc-800 to-transparent border border-zinc-300/60 dark:border-zinc-700 p-1.5 flex items-center justify-center text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
+                  +2
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-zinc-100 dark:border-zinc-800/80 space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/40 text-zinc-400 dark:text-zinc-500 text-xs font-semibold cursor-not-allowed">
+                <span>Google Play</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[9px] font-bold uppercase" data-i18n="coming_soon">Yakında</span>
+              </div>
+              <div class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/40 text-zinc-400 dark:text-zinc-500 text-xs font-semibold cursor-not-allowed">
+                <span>App Store</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[9px] font-bold uppercase" data-i18n="coming_soon">Yakında</span>
+              </div>
+            </div>
+            <div class="flex justify-center">
+              <a href="#privacy-policy" onclick="setPrivacyAppContext('Koşu Asistanı')" class="text-xs text-zinc-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 underline underline-offset-4 transition-colors" data-i18n="app_privacy_link">
+                Uygulama Gizlilik Politikası
+              </a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- D. ABOUT & SKILLS SECTION -->
+    <section id="about" class="py-20 sm:py-24 border-y border-zinc-200/70 dark:border-zinc-800/70 bg-white dark:bg-zinc-900/30">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <!-- Story -->
+          <div class="lg:col-span-7">
+            <span class="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400" data-i18n="about_eyebrow">Hakkımda</span>
+            <h2 class="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white" data-i18n="about_title">
+              Kurumsal Disiplin ile Bağımsız Üretkenlik
+            </h2>
+            <div class="mt-6 space-y-4 text-zinc-600 dark:text-zinc-400 leading-relaxed text-sm sm:text-base">
+              <p data-i18n="about_p1">
+                İş dünyasındaki süreç yönetimi ve operasyonel planlama deneyimimi, yazılım geliştirme tutkumla birleştirerek gerçek problemlere odaklanan mobil uygulamalar üretiyorum.
+              </p>
+              <p data-i18n="about_p2">
+                Her projede önceliğim; karmaşık iş akışlarını son kullanıcı için zahmetsiz, hızlı ve güvenilir bir deneyime dönüştürmektir. Fikirden tasarıma, arka plan servislerinden App Store ve Google Play yayın süreçlerine kadar tüm yaşam döngüsünü uçtan uca yönetiyorum.
+              </p>
+            </div>
+
+            <!-- Highlights -->
+            <div class="mt-8 grid grid-cols-3 gap-4 pt-8 border-t border-zinc-200 dark:border-zinc-800">
+              <div>
+                <div class="font-display text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">3+</div>
+                <div class="mt-1 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400" data-i18n="stat_apps">Mobil Uygulama</div>
+              </div>
+              <div>
+                <div class="font-display text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">iOS & Android</div>
+                <div class="mt-1 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400" data-i18n="stat_cross">Çapraz Platform</div>
+              </div>
+              <div>
+                <div class="font-display text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">100%</div>
+                <div class="mt-1 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400" data-i18n="stat_focus">Kullanıcı Odaklı</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tech Stack Card -->
+          <div class="lg:col-span-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900 p-6 sm:p-8">
+            <h3 class="font-display text-lg font-bold text-zinc-900 dark:text-white" data-i18n="skills_title">Teknoloji Yığını & Yetkinlikler</h3>
+            <p class="mt-1.5 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400" data-i18n="skills_subtitle">
+              Güncel ve ölçeklenebilir araçlarla geliştirme yapıyorum.
+            </p>
+
+            <div class="mt-6 flex flex-wrap gap-2.5">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700/80 bg-white dark:bg-zinc-800/80 text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-200 shadow-sm">
+                <span class="h-2 w-2 rounded-full bg-sky-500"></span>React Native
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700/80 bg-white dark:bg-zinc-800/80 text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-200 shadow-sm">
+                <span class="h-2 w-2 rounded-full bg-zinc-900 dark:bg-white"></span>Expo
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700/80 bg-white dark:bg-zinc-800/80 text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-200 shadow-sm">
+                <span class="h-2 w-2 rounded-full bg-emerald-500"></span>Node.js
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700/80 bg-white dark:bg-zinc-800/80 text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-200 shadow-sm">
+                <span class="h-2 w-2 rounded-full bg-amber-500"></span>Firebase
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700/80 bg-white dark:bg-zinc-800/80 text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-200 shadow-sm">
+                <span class="h-2 w-2 rounded-full bg-blue-600"></span>TypeScript
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700/80 bg-white dark:bg-zinc-800/80 text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-200 shadow-sm">
+                <span class="h-2 w-2 rounded-full bg-indigo-500"></span>REST API
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700/80 bg-white dark:bg-zinc-800/80 text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-200 shadow-sm">
+                <span class="h-2 w-2 rounded-full bg-pink-500"></span>UI / UX Tasarım
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700/80 bg-white dark:bg-zinc-800/80 text-xs sm:text-sm font-medium text-zinc-800 dark:text-zinc-200 shadow-sm">
+                <span class="h-2 w-2 rounded-full bg-teal-500"></span>SQLite / PostgreSQL
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- E. CONTACT SECTION -->
+    <section id="contact" class="py-20 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <!-- Contact Info -->
+        <div class="lg:col-span-5">
+          <span class="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400" data-i18n="contact_eyebrow">İletişim</span>
+          <h2 class="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white" data-i18n="contact_title">
+            Destek & İş Birliği
+          </h2>
+          <p class="mt-4 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed" data-i18n="contact_desc">
+            Uygulamalarım hakkında teknik destek almak, geri bildirim paylaşmak veya yeni proje fikirlerinizi konuşmak için bana ulaşabilirsiniz.
+          </p>
+
+          <div class="mt-8 space-y-4">
+            <a href="mailto:iletisim@ihsandev.com" class="flex items-center gap-3.5 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 hover:border-indigo-400 dark:hover:border-indigo-500/50 transition-colors">
+              <div class="h-10 w-10 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div>
+                <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400" data-i18n="contact_email_label">E-posta Adresi</div>
+                <div class="text-sm font-semibold text-zinc-900 dark:text-white">iletisim@ihsandev.com</div>
+              </div>
+            </a>
+
+            <!-- Social Links -->
+            <div class="flex items-center gap-3 pt-2">
+              <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/></svg>
+                GitHub
+              </a>
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+                <svg class="w-4 h-4 text-[#0A66C2]" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                LinkedIn
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="lg:col-span-7">
+          <form id="contactForm" onsubmit="handleContactSubmit(event)" class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-6 sm:p-8 shadow-sm space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="name" class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5" data-i18n="form_name">Adınız</label>
+                <input type="text" id="name" required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
+                  placeholder="Ahmet Yılmaz" />
+              </div>
+              <div>
+                <label for="email" class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5" data-i18n="form_email">E-posta</label>
+                <input type="email" id="email" required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
+                  placeholder="ahmet@ornek.com" />
+              </div>
+            </div>
+
+            <div>
+              <label for="subject" class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5" data-i18n="form_subject">İlgili Uygulama / Konu</label>
+              <select id="subject"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all">
+                <option value="SplitAndTravel">SplitAndTravel — Destek / Geri Bildirim</option>
+                <option value="KelimeBulucu">KelimeBulucu — Destek / Geri Bildirim</option>
+                <option value="Koşu Asistanı">Koşu Asistanı — Destek / Geri Bildirim</option>
+                <option value="Genel" data-i18n="form_opt_general">Genel İletişim & İş Birliği</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="message" class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5" data-i18n="form_message">Mesajınız</label>
+              <textarea id="message" rows="4" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-sm text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all resize-none"
+                placeholder="..."></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <button type="submit" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm shadow-indigo-500/20 transition-all">
+                <span data-i18n="form_submit">Mesaj Gönder</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </button>
+              <p id="formFeedback" class="hidden text-xs font-medium text-emerald-600 dark:text-emerald-400"></p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== F. LEGAL PAGES VIEW (#privacy-policy & #terms-of-service) ==================== -->
+  <section id="legalView" class="hidden py-12 sm:py-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[75vh]">
+    <!-- Top Bar with Back & Switcher -->
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-zinc-200 dark:border-zinc-800">
+      <button onclick="closeLegalView(true)" class="inline-flex items-center gap-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        <span data-i18n="legal_back">Ana Sayfaya Dön</span>
+      </button>
+
+      <div class="inline-flex rounded-xl p-1 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <a href="#privacy-policy" id="tabPrivacy" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors" data-i18n="footer_privacy">Gizlilik Politikası</a>
+        <a href="#terms-of-service" id="tabTerms" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors" data-i18n="footer_terms">Kullanım Koşulları</a>
+      </div>
+    </div>
+
+    <!-- Legal Document Container (Populated dynamically by JS in TR/EN) -->
+    <article id="legalContent" class="prose prose-zinc dark:prose-invert max-w-none space-y-6 text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
+    </article>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div class="text-center sm:text-left">
+          <div class="font-display font-bold text-base text-zinc-900 dark:text-white">
+            İhsan<span class="text-indigo-600 dark:text-indigo-400">.dev</span>
+          </div>
+          <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400" data-i18n="footer_copy">
+            © 2026 İhsan Studio. Tüm hakları saklıdır.
+          </p>
+        </div>
+
+        <!-- Prominent Legal Links for Store Reviewers -->
+        <div class="flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm font-medium">
+          <a href="#privacy-policy" class="text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 underline underline-offset-4 transition-colors" data-i18n="footer_privacy">
+            Gizlilik Politikası
+          </a>
+          <a href="#terms-of-service" class="text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 underline underline-offset-4 transition-colors" data-i18n="footer_terms">
+            Kullanım Koşulları
+          </a>
+          <a href="#contact" onclick="closeLegalView()" class="text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" data-i18n="nav_contact">
+            İletişim
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SCREENSHOT PREVIEW MODAL ==================== -->
+  <div id="previewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onclick="closePreviewModal(event)">
+    <div class="relative w-full max-w-lg rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-zinc-800">
+        <div>
+          <h4 id="modalAppTitle" class="font-display text-lg font-bold text-zinc-900 dark:text-white"></h4>
+          <p id="modalAppSubtitle" class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+        </div>
+        <button onclick="closePreviewModal()" aria-label="Close" class="p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Simulated Phone Frame -->
+      <div class="mt-6 flex flex-col items-center">
+        <div id="modalPhoneScreen" class="w-64 h-[420px] rounded-[2rem] border-4 border-zinc-800 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-4 shadow-xl flex flex-col justify-between overflow-hidden relative">
+        </div>
+
+        <!-- Screen Switcher Dots -->
+        <div id="modalScreenControls" class="mt-5 flex items-center gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // ---------- STATE ----------
+    let currentLang = localStorage.getItem('lang') || 'tr';
+    let selectedPrivacyApp = null;
+    let currentPreviewApp = null;
+    let currentPreviewSlide = 0;
+
+    // ---------- I18N DICTIONARY ----------
+    const i18n = {
+      tr: {
+        nav_about: 'Hakkımda',
+        nav_apps: 'Uygulamalarım',
+        nav_contact: 'İletişim',
+        nav_privacy: 'Gizlilik Politikası',
+        hero_badge: 'Bağımsız iOS & Android Geliştiricisi',
+        hero_title: 'Günlük Hayatı Kolaylaştıran Mobil Uygulamalar Geliştiriyorum',
+        hero_subtitle: 'Merhaba, ben İhsan. Kurumsal yönetim tecrübemi modern mobil teknolojilerle (React Native, Expo, Node.js) birleştirerek pratik ve kullanıcı odaklı iOS/Android uygulamaları geliştiriyorum.',
+        hero_cta_apps: 'Uygulamalarımı İncele',
+        hero_cta_contact: 'İletişime Geç',
+        apps_eyebrow: 'Portföy',
+        apps_title: 'Geliştirdiğim Uygulamalar',
+        apps_desc: 'Gerçek ihtiyaçlardan doğan, sade arayüzlü ve performans odaklı iOS & Android projeleri.',
+        status_live: 'Yayında',
+        status_soon: 'Yakında',
+        coming_soon: 'Yakında',
+        screenshots_label: 'Ekran Görüntüleri',
+        preview_btn: 'Önizle',
+        app_privacy_link: 'Uygulama Gizlilik Politikası',
+        app1_desc: 'Arkadaş grupları ve seyahatler için ortak harcama takibi ve adil bakiye hesaplama uygulaması.',
+        app2_desc: 'Türkçe ve İngilizce kelime oyunları (Scrabble, Wordle) için gelişmiş kelime türetme ve bulma asistanı.',
+        app3_desc: 'Apartman ve site yönetimleri için şeffaf aidat takibi, QR/GPS personel kontrolü ve plaka tanıma destekli dijital yönetim çözümü.',
+        about_eyebrow: 'Hakkımda',
+        about_title: 'Kurumsal Disiplin ile Bağımsız Üretkenlik',
+        about_p1: 'İş dünyasındaki süreç yönetimi ve operasyonel planlama deneyimimi, yazılım geliştirme tutkumla birleştirerek gerçek problemlere odaklanan mobil uygulamalar üretiyorum.',
+        about_p2: 'Her projede önceliğim; karmaşık iş akışlarını son kullanıcı için zahmetsiz, hızlı ve güvenilir bir deneyime dönüştürmektir. Fikirden tasarıma, arka plan servislerinden App Store ve Google Play yayın süreçlerine kadar tüm yaşam döngüsünü uçtan uca yönetiyorum.',
+        stat_apps: 'Mobil Uygulama',
+        stat_cross: 'Çapraz Platform',
+        stat_focus: 'Kullanıcı Odaklı',
+        skills_title: 'Teknoloji Yığını & Yetkinlikler',
+        skills_subtitle: 'Güncel ve ölçeklenebilir araçlarla geliştirme yapıyorum.',
+        contact_eyebrow: 'İletişim',
+        contact_title: 'Destek & İş Birliği',
+        contact_desc: 'Uygulamalarım hakkında teknik destek almak, geri bildirim paylaşmak veya yeni proje fikirlerinizi konuşmak için bana ulaşabilirsiniz.',
+        contact_email_label: 'E-posta Adresi',
+        form_name: 'Adınız',
+        form_email: 'E-posta',
+        form_subject: 'İlgili Uygulama / Konu',
+        form_opt_general: 'Genel İletişim & İş Birliği',
+        form_message: 'Mesajınız',
+        form_submit: 'Mesaj Gönder',
+        form_success: 'Mesajınız için teşekkürler! E-posta istemciniz yönlendiriliyor...',
+        legal_back: 'Ana Sayfaya Dön',
+        footer_privacy: 'Gizlilik Politikası',
+        footer_terms: 'Kullanım Koşulları',
+        footer_copy: '© 2026 İhsan Studio. Tüm hakları saklıdır.'
+      },
+      en: {
+        nav_about: 'About',
+        nav_apps: 'Apps',
+        nav_contact: 'Contact',
+        nav_privacy: 'Privacy Policy',
+        hero_badge: 'Indie iOS & Android Developer',
+        hero_title: 'Building Mobile Apps That Simplify Everyday Life',
+        hero_subtitle: 'Hi, I am İhsan. I combine my corporate management background with modern mobile technologies (React Native, Expo, Node.js) to build practical, user-centric iOS and Android applications.',
+        hero_cta_apps: 'Explore My Apps',
+        hero_cta_contact: 'Get in Touch',
+        apps_eyebrow: 'Portfolio',
+        apps_title: 'Featured Applications',
+        apps_desc: 'Clean, performance-driven iOS & Android apps crafted around real-world needs.',
+        status_live: 'Live',
+        status_soon: 'Soon',
+        coming_soon: 'Soon',
+        screenshots_label: 'Screenshots',
+        preview_btn: 'Preview',
+        app_privacy_link: 'App Privacy Policy',
+        app1_desc: 'Shared expense tracking and fair balance settlement app designed for friend groups and group trips.',
+        app2_desc: 'Advanced word generator and solver assistant for Turkish and English word games like Scrabble and Wordle.',
+        app3_desc: 'Digital residential & building management solution featuring transparent dues tracking, QR/GPS staff patrol control, and license plate recognition.',
+        about_eyebrow: 'About Me',
+        about_title: 'Corporate Discipline Meets Indie Craftsmanship',
+        about_p1: 'By combining my corporate experience in operations and process management with my passion for software engineering, I build mobile applications focused on solving tangible problems.',
+        about_p2: 'My top priority in every project is turning complex workflows into effortless, fast, and reliable experiences. From ideation and UI/UX design to backend APIs and App Store / Google Play publishing, I manage the entire lifecycle end-to-end.',
+        stat_apps: 'Mobile Apps',
+        stat_cross: 'Cross Platform',
+        stat_focus: 'User Focused',
+        skills_title: 'Tech Stack & Capabilities',
+        skills_subtitle: 'Building with modern, reliable, and scalable technologies.',
+        contact_eyebrow: 'Contact',
+        contact_title: 'Support & Collaboration',
+        contact_desc: 'Reach out anytime for app technical support, feature feedback, or potential collaborations.',
+        contact_email_label: 'Email Address',
+        form_name: 'Your Name',
+        form_email: 'Email',
+        form_subject: 'Related App / Subject',
+        form_opt_general: 'General Inquiry & Collaboration',
+        form_message: 'Your Message',
+        form_submit: 'Send Message',
+        form_success: 'Thank you for your message! Opening your email client...',
+        legal_back: 'Back to Home',
+        footer_privacy: 'Privacy Policy',
+        footer_terms: 'Terms of Service',
+        footer_copy: '© 2026 İhsan Studio. All rights reserved.'
+      }
+    };
+
+    // ---------- LEGAL DOCUMENTS (Google Play & App Store Compliant) ----------
+    function getLegalHTML(type, lang) {
+      const appBanner = selectedPrivacyApp
+        ? `<div class="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-indigo-800 dark:text-indigo-200 text-sm font-medium">
+            ${lang === 'tr'
+              ? `Şu anda <strong>${selectedPrivacyApp}</strong> uygulaması ve tüm İhsan Studio uygulamaları için geçerli yasal metni görüntülüyorsunuz.`
+              : `You are viewing the legal policy applicable to <strong>${selectedPrivacyApp}</strong> and all İhsan Studio applications.`}
+           </div>`
+        : '';
+
+      if (type === 'privacy') {
+        if (lang === 'tr') {
+          return `
+            ${appBanner}
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Yasal Bilgilendirme</span>
+              <h1 class="font-display text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white mt-1">Gizlilik Politikası</h1>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2">Son Güncelleme: 30 Kasım 2026 • Yürürlük: SplitAndTravel, KelimeBulucu, Koşu Asistanı</p>
+            </div>
+
+            <p>İhsan Studio ("Geliştirici", "Biz") olarak kullanıcılarımızın gizliliğine önem veriyoruz. Bu Gizlilik Politikası; Google Play Store ve Apple App Store üzerinden sunulan mobil uygulamalarımızı (<strong>SplitAndTravel</strong>, <strong>KelimeBulucu</strong>, <strong>Koşu Asistanı</strong>) kullandığınızda verilerinizin nasıl toplandığını, kullanıldığını ve korunduğunu açıklar.</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">1. Toplanan Bilgiler</h2>
+            <ul class="list-disc pl-5 space-y-2">
+              <li><strong>Kullanıcı Tarafından Sağlanan Veriler:</strong> Uygulama içi hesap oluşturma, harcama grupları (SplitAndTravel) veya apartman/site yönetim kayıtları (Koşu Asistanı) sırasında girdiğiniz ad, e-posta veya işlem kayıtları yalnızca ilgili hizmetin sunulması amacıyla işlenir.</li>
+              <li><strong>Cihaz ve Tanılama Verileri:</strong> Uygulama kararlılığını artırmak amacıyla çökme raporları (crash logs), cihaz modeli, işletim sistemi sürümü ve anonim kullanım istatistikleri toplanabilir.</li>
+              <li><strong>Çevrimdışı Veriler:</strong> KelimeBulucu gibi çevrimdışı çalışan özelliklerde kelime aramalarınız yalnızca cihazınızda yerel olarak işlenir ve sunucularımıza gönderilmez.</li>
+            </ul>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">2. Cihaz İzinleri</h2>
+            <p>Uygulamalarımız yalnızca temel işlevlerini yerine getirmek için açık onayınızla aşağıdaki cihaz izinlerini talep edebilir:</p>
+            <ul class="list-disc pl-5 space-y-2">
+              <li><strong>Kamera İzni:</strong> QR kod okutma, fiş/fatura tarama veya plaka tanıma özellikleri için yalnızca işlem anında kullanılır.</li>
+              <li><strong>Konum (GPS) İzni:</strong> Koşu Asistanı uygulamasında personel kontrol noktalarının doğrulanması amacıyla (yalnızca aktif kullanım sırasında) talep edilebilir.</li>
+              <li><strong>Bildirim İzni:</strong> Ortak harcama hatırlatıcıları veya site yönetim duyuruları için isteğe bağlı olarak kullanılır.</li>
+            </ul>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">3. Üçüncü Taraf Hizmetler</h2>
+            <p>Uygulamalarımız, altyapı ve hata takibi amacıyla güvenilir üçüncü taraf servis sağlayıcıları kullanabilir:</p>
+            <ul class="list-disc pl-5 space-y-2">
+              <li><strong>Google Firebase (Authentication, Firestore, Analytics, Crashlytics):</strong> Güvenli kimlik doğrulama, veri senkronizasyonu ve hata analizi için kullanılır.</li>
+              <li><strong>Google Play Services & Apple App Store Servisleri:</strong> Uygulama dağıtımı ve abonelik/satın alma doğrulamaları için kullanılır.</li>
+            </ul>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">4. Veri Saklama, Güvenlik ve Silme Hakları</h2>
+            <p>Verileriniz aktarım sırasında endüstri standardı SSL/TLS şifrelemesi ile korunur. KVKK ve GDPR kapsamında verilerinize erişme, düzeltme veya hesabınızın/verilerinizin tamamen silinmesini talep etme hakkına sahipsiniz. Veri silme talepleriniz için aşağıdaki iletişim adresinden bize ulaşabilirsiniz; talebiniz en geç 30 gün içinde işleme alınır.</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">5. Çocukların Gizliliği</h2>
+            <p>Uygulamalarımız 13 yaşın altındaki çocuklara yönelik değildir ve bilerek 13 yaş altı bireylerden kişisel veri toplamayız.</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">6. İletişim</h2>
+            <p>Gizlilik politikamızla ilgili her türlü soru ve veri silme talebi için: <a href="mailto:iletisim@ihsandev.com" class="text-indigo-600 dark:text-indigo-400 underline">iletisim@ihsandev.com</a></p>
+          `;
+        } else {
+          return `
+            ${appBanner}
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Legal Documentation</span>
+              <h1 class="font-display text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white mt-1">Privacy Policy</h1>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2">Last Updated: November 30, 2026 • Effective for: SplitAndTravel, KelimeBulucu, Koşu Asistanı</p>
+            </div>
+
+            <p>İhsan Studio ("Developer", "We", "Us") respects your privacy. This Privacy Policy explains how information is collected, used, and safeguarded when you use our mobile applications distributed via Google Play Store and Apple App Store (<strong>SplitAndTravel</strong>, <strong>KelimeBulucu</strong>, and <strong>Koşu Asistanı</strong>).</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">1. Information We Collect</h2>
+            <ul class="list-disc pl-5 space-y-2">
+              <li><strong>User-Provided Data:</strong> Information you voluntarily enter during account creation, group expense tracking (SplitAndTravel), or residential management records (Koşu Asistanı), such as your name, email address, or entry logs, is processed strictly to provide core app functionality.</li>
+              <li><strong>Diagnostics & Device Data:</strong> To improve app stability, anonymous crash logs, device model, OS version, and aggregated usage analytics may be collected.</li>
+              <li><strong>Local Offline Processing:</strong> In offline-first utilities such as KelimeBulucu, word queries are processed locally on your device and are not transmitted to our servers.</li>
+            </ul>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">2. Device Permissions</h2>
+            <p>Our applications only request device permissions with your explicit consent when required for specific features:</p>
+            <ul class="list-disc pl-5 space-y-2">
+              <li><strong>Camera Access:</strong> Used strictly on-demand for scanning QR codes, receipts, or license plates.</li>
+              <li><strong>Location (GPS):</strong> Requested in Koşu Asistanı solely while the app is in active use to verify staff patrol checkpoints.</li>
+              <li><strong>Push Notifications:</strong> Optional permission used for expense reminders or community management announcements.</li>
+            </ul>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">3. Third-Party Services</h2>
+            <p>We may utilize trusted third-party infrastructure providers subject to their respective privacy policies:</p>
+            <ul class="list-disc pl-5 space-y-2">
+              <li><strong>Google Firebase (Auth, Firestore, Analytics, Crashlytics):</strong> Used for secure authentication, cloud sync, and crash diagnostics.</li>
+              <li><strong>Google Play Services & Apple App Store Services:</strong> Used for app distribution and in-app purchase verification.</li>
+            </ul>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">4. Data Retention, Security & Deletion Rights</h2>
+            <p>All network data is encrypted in transit using SSL/TLS. Under GDPR and applicable privacy laws, you have the right to access, correct, or request permanent deletion of your personal data. To request account or data deletion, contact us at the email below; requests are fulfilled within 30 days.</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">5. Children's Privacy</h2>
+            <p>Our applications are not directed to children under the age of 13, and we do not knowingly collect personal information from children under 13.</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">6. Contact Us</h2>
+            <p>If you have any questions or data deletion requests regarding this Privacy Policy, please contact: <a href="mailto:iletisim@ihsandev.com" class="text-indigo-600 dark:text-indigo-400 underline">iletisim@ihsandev.com</a></p>
+          `;
+        }
+      } else {
+        // Terms of Service
+        if (lang === 'tr') {
+          return `
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Yasal Bilgilendirme</span>
+              <h1 class="font-display text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white mt-1">Kullanım Koşulları</h1>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2">Son Güncelleme: 30 Kasım 2026</p>
+            </div>
+
+            <p>İhsan Studio tarafından geliştirilen mobil uygulamaları indirerek veya kullanarak aşağıdaki Kullanım Koşulları'nı kabul etmiş sayılırsınız.</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">1. Lisans ve Kullanım Kapsamı</h2>
+            <p>Size uygulamalarımızı yalnızca kişisel veya yetkili kurumsal (site yönetimi vb.) amaçlarla, devredilemez ve münhasır olmayan bir lisans kapsamında kullanma hakkı verilmektedir. Uygulamaların kaynak kodunu kopyalamak, tersine mühendislik uygulamak veya izinsiz dağıtmak yasaktır.</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">2. Kullanıcı Sorumlulukları</h2>
+            <p>Uygulamalar içine girdiğiniz finansal kayıtların (SplitAndTravel), kelime aramalarının (KelimeBulucu) veya yönetim/personel verilerinin (Koşu Asistanı) doğruluğundan ve yasal uygunluğundan kullanıcı sorumludur. Uygulamalar yasa dışı amaçlarla kullanılamaz.</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">3. Fikri Mülkiyet</h2>
+            <p>Uygulamalara ait tüm tasarımlar, logolar, yazılımlar ve içerikler İhsan Studio'nun fikri mülkiyetindedir.</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">4. Sorumluluk Reddi</h2>
+            <p>Uygulamalar "OLDUĞU GİBİ" (AS IS) sunulmaktadır. Geliştirici, hizmet kesintilerinden veya üçüncü taraf servis arızalarından kaynaklanabilecek dolaylı zararlardan sorumlu tutulamaz.</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">5. Değişiklikler ve İletişim</h2>
+            <p>Bu koşullar gerektiğinde güncellenebilir. Sorularınız için: <a href="mailto:iletisim@ihsandev.com" class="text-indigo-600 dark:text-indigo-400 underline">iletisim@ihsandev.com</a></p>
+          `;
+        } else {
+          return `
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Legal Documentation</span>
+              <h1 class="font-display text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white mt-1">Terms of Service</h1>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2">Last Updated: November 30, 2026</p>
+            </div>
+
+            <p>By downloading or using any mobile application developed by İhsan Studio, you agree to be bound by these Terms of Service.</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">1. License Grant</h2>
+            <p>We grant you a limited, non-exclusive, non-transferable license to use our applications for personal or authorized organizational purposes. You may not copy, modify, reverse engineer, or redistribute the software.</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">2. User Responsibilities</h2>
+            <p>You are solely responsible for the accuracy and legality of the data you input into our applications (such as expense logs in SplitAndTravel or management records in Koşu Asistanı). Misuse or unlawful use of the apps is strictly prohibited.</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">3. Intellectual Property</h2>
+            <p>All trademarks, UI designs, codebases, and assets remain the intellectual property of İhsan Studio.</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">4. Disclaimer of Warranties</h2>
+            <p>The applications are provided on an "AS IS" and "AS AVAILABLE" basis without warranties of any kind. We are not liable for any indirect damages resulting from service interruptions or third-party outages.</p>
+
+            <h2 class="font-display text-xl font-bold text-zinc-900 dark:text-white pt-4">5. Changes & Contact</h2>
+            <p>We reserve the right to update these terms at any time. Contact: <a href="mailto:iletisim@ihsandev.com" class="text-indigo-600 dark:text-indigo-400 underline">iletisim@ihsandev.com</a></p>
+          `;
+        }
+      }
+    }
+
+    // ---------- SCREENSHOT PREVIEW MOCKUPS ----------
+    const appPreviews = {
+      splitandtravel: {
+        title: 'SplitAndTravel',
+        subtitle: { tr: 'Ortak Harcama & Seyahat Bakiyesi', en: 'Group Expenses & Fair Settlement' },
+        slides: [
+          {
+            tr: `
+              <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mb-3">İtalya Turu • 4 Kişi</div>
+              <div class="p-3 rounded-xl bg-emerald-600 text-white mb-3">
+                <div class="text-[10px] opacity-80">Toplam Harcama</div>
+                <div class="text-xl font-bold">₺18.450,00</div>
+              </div>
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"><span>Akşam Yemeği</span><span class="font-semibold">₺3.200</span></div>
+                <div class="flex justify-between p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"><span>Araç Kiralama</span><span class="font-semibold">₺8.500</span></div>
+                <div class="flex justify-between p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"><span>Müze Biletleri</span><span class="font-semibold">₺2.150</span></div>
+              </div>`,
+            en: `
+              <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mb-3">Italy Trip • 4 Friends</div>
+              <div class="p-3 rounded-xl bg-emerald-600 text-white mb-3">
+                <div class="text-[10px] opacity-80">Total Expenses</div>
+                <div class="text-xl font-bold">€1,240.00</div>
+              </div>
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"><span>Dinner</span><span class="font-semibold">€180</span></div>
+                <div class="flex justify-between p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"><span>Car Rental</span><span class="font-semibold">€540</span></div>
+                <div class="flex justify-between p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"><span>Museum Tickets</span><span class="font-semibold">€120</span></div>
+              </div>`
+          },
+          {
+            tr: `
+              <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mb-3">Adil Hesaplaşma</div>
+              <div class="space-y-2.5 text-xs">
+                <div class="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-200 dark:border-emerald-800">
+                  <div class="font-semibold">Can → İhsan</div>
+                  <div class="text-emerald-600 dark:text-emerald-400 font-bold mt-1">₺1.120,00 ödeyecek</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <div class="font-semibold">Elif → Deniz</div>
+                  <div class="text-emerald-600 dark:text-emerald-400 font-bold mt-1">₺640,00 ödeyecek</div>
+                </div>
+              </div>`,
+            en: `
+              <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mb-3">Smart Settlement</div>
+              <div class="space-y-2.5 text-xs">
+                <div class="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-200 dark:border-emerald-800">
+                  <div class="font-semibold">Alex → İhsan</div>
+                  <div class="text-emerald-600 dark:text-emerald-400 font-bold mt-1">Owes €95.00</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+                  <div class="font-semibold">Maya → Sam</div>
+                  <div class="text-emerald-600 dark:text-emerald-400 font-bold mt-1">Owes €42.00</div>
+                </div>
+              </div>`
+          }
+        ]
+      },
+      kelimebulucu: {
+        title: 'KelimeBulucu',
+        subtitle: { tr: 'Türkçe & İngilizce Kelime Asistanı', en: 'TR & EN Word Game Solver' },
+        slides: [
+          {
+            tr: `
+              <div class="text-[11px] font-bold text-amber-600 dark:text-amber-400 mb-3">Harflerden Kelime Türet</div>
+              <div class="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-center font-mono tracking-[0.3em] font-bold text-sm mb-3">
+                K A L E M *
+              </div>
+              <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between p-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 font-semibold"><span>KELİME (6)</span><span>14 Puan</span></div>
+                <div class="flex justify-between p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"><span>KALEM (5)</span><span>11 Puan</span></div>
+                <div class="flex justify-between p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"><span>ELMA (4)</span><span>8 Puan</span></div>
+              </div>`,
+            en: `
+              <div class="text-[11px] font-bold text-amber-600 dark:text-amber-400 mb-3">Anagrams & Word Builder</div>
+              <div class="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-center font-mono tracking-[0.3em] font-bold text-sm mb-3">
+                S T A R E *
+              </div>
+              <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between p-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 font-semibold"><span>MASTER (6)</span><span>12 pts</span></div>
+                <div class="flex justify-between p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"><span>STARE (5)</span><span>9 pts</span></div>
+                <div class="flex justify-between p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"><span>RATE (4)</span><span>6 pts</span></div>
+              </div>`
+          },
+          {
+            tr: `
+              <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mb-3">Wordle Yardımcısı</div>
+              <div class="grid grid-cols-5 gap-1.5 mb-3 font-bold text-xs text-white text-center">
+                <div class="py-2 rounded bg-emerald-500">K</div>
+                <div class="py-2 rounded bg-zinc-400">A</div>
+                <div class="py-2 rounded bg-amber-500">L</div>
+                <div class="py-2 rounded bg-zinc-400">E</div>
+                <div class="py-2 rounded bg-emerald-500">M</div>
+              </div>
+              <div class="text-[11px] text-zinc-500 dark:text-zinc-400">Eşleşen En İyi Öneri: <strong>KİLİM, KULUM</strong></div>`,
+            en: `
+              <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mb-3">Wordle Filter</div>
+              <div class="grid grid-cols-5 gap-1.5 mb-3 font-bold text-xs text-white text-center">
+                <div class="py-2 rounded bg-emerald-500">S</div>
+                <div class="py-2 rounded bg-zinc-400">T</div>
+                <div class="py-2 rounded bg-amber-500">A</div>
+                <div class="py-2 rounded bg-zinc-400">R</div>
+                <div class="py-2 rounded bg-emerald-500">E</div>
+              </div>
+              <div class="text-[11px] text-zinc-500 dark:text-zinc-400">Top Suggestions: <strong>SCALE, SHADE</strong></div>`
+          }
+        ]
+      },
+      kosuasistani: {
+        title: 'Koşu Asistanı',
+        subtitle: { tr: 'Dijital Apartman & Site Yönetimi', en: 'Digital Residential Management' },
+        slides: [
+          {
+            tr: `
+              <div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 mb-3">Yönetim Paneli</div>
+              <div class="p-3 rounded-xl bg-indigo-600 text-white mb-3">
+                <div class="text-[10px] opacity-80">Aylık Aidat Tahsilatı</div>
+                <div class="text-xl font-bold">%94 Tamamlandı</div>
+              </div>
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"><span>QR Devriye</span><span class="text-emerald-500 font-semibold">Aktif</span></div>
+                <div class="flex justify-between p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"><span>Plaka Tanıma</span><span class="text-indigo-500 font-semibold">34 ABC 123</span></div>
+              </div>`,
+            en: `
+              <div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 mb-3">Management Dashboard</div>
+              <div class="p-3 rounded-xl bg-indigo-600 text-white mb-3">
+                <div class="text-[10px] opacity-80">Monthly Dues Collection</div>
+                <div class="text-xl font-bold">94% Collected</div>
+              </div>
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"><span>QR/GPS Patrol</span><span class="text-emerald-500 font-semibold">Online</span></div>
+                <div class="flex justify-between p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"><span>Plate Recognition</span><span class="text-indigo-500 font-semibold">34 ABC 123</span></div>
+              </div>`
+          },
+          {
+            tr: `
+              <div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 mb-3">QR & GPS Personel Kontrolü</div>
+              <div class="h-32 rounded-xl border-2 border-dashed border-indigo-400/60 bg-indigo-50/40 dark:bg-indigo-500/10 flex flex-col items-center justify-center text-center p-3">
+                <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400">B Blok Kontrol Noktası</div>
+                <div class="text-[10px] text-zinc-500 mt-1">GPS Doğrulandı • 19:05</div>
+              </div>`,
+            en: `
+              <div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 mb-3">QR & GPS Checkpoint</div>
+              <div class="h-32 rounded-xl border-2 border-dashed border-indigo-400/60 bg-indigo-50/40 dark:bg-indigo-500/10 flex flex-col items-center justify-center text-center p-3">
+                <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400">Block B Checkpoint</div>
+                <div class="text-[10px] text-zinc-500 mt-1">GPS Verified • 19:05</div>
+              </div>`
+          }
+        ]
+      }
+    };
+
+    // ---------- TRANSLATION ENGINE ----------
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('lang', lang);
+      document.documentElement.lang = lang;
+
+      const dict = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+
+      document.getElementById('langLabel').textContent = lang === 'tr' ? 'TR / EN' : 'EN / TR';
+
+      // Update Legal View if currently open
+      const hash = window.location.hash;
+      if (hash === '#privacy-policy') {
+        renderLegal('privacy');
+      } else if (hash === '#terms-of-service') {
+        renderLegal('terms');
+      }
+
+      // Update Modal if currently open
+      if (currentPreviewApp) {
+        renderPreviewSlide();
+      }
+    }
+
+    function toggleLanguage() {
+      applyLanguage(currentLang === 'tr' ? 'en' : 'tr');
+    }
+
+    // ---------- THEME TOGGLE ----------
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+
+    // ---------- MOBILE MENU ----------
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    function closeMobileAndLegal() {
+      document.getElementById('mobileMenu').classList.add('hidden');
+      closeLegalView();
+    }
+
+    // ---------- LEGAL SPA ROUTING (#privacy-policy & #terms-of-service) ----------
+    function setPrivacyAppContext(appName) {
+      selectedPrivacyApp = appName;
+    }
+
+    function renderLegal(type) {
+      const mainContent = document.getElementById('mainContent');
+      const legalView = document.getElementById('legalView');
+      const legalContent = document.getElementById('legalContent');
+      const tabPrivacy = document.getElementById('tabPrivacy');
+      const tabTerms = document.getElementById('tabTerms');
+
+      mainContent.classList.add('hidden');
+      legalView.classList.remove('hidden');
+
+      legalContent.innerHTML = getLegalHTML(type, currentLang);
+
+      // Tab Active Styles
+      const activeClasses = ['bg-white', 'dark:bg-zinc-800', 'text-zinc-900', 'dark:text-white', 'shadow-sm'];
+      const inactiveClasses = ['text-zinc-500', 'dark:text-zinc-400', 'hover:text-zinc-900', 'dark:hover:text-white'];
+
+      if (type === 'privacy') {
+        tabPrivacy.classList.add(...activeClasses);
+        tabPrivacy.classList.remove(...inactiveClasses);
+        tabTerms.classList.remove(...activeClasses);
+        tabTerms.classList.add(...inactiveClasses);
+      } else {
+        tabTerms.classList.add(...activeClasses);
+        tabTerms.classList.remove(...inactiveClasses);
+        tabPrivacy.classList.remove(...activeClasses);
+        tabPrivacy.classList.add(...inactiveClasses);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeLegalView(clearHash = false) {
+      document.getElementById('legalView').classList.add('hidden');
+      document.getElementById('mainContent').classList.remove('hidden');
+      selectedPrivacyApp = null;
+      if (clearHash && (window.location.hash === '#privacy-policy' || window.location.hash === '#terms-of-service')) {
+        history.pushState('', document.title, window.location.pathname + window.location.search);
+      }
+    }
+
+    function handleHashRouting() {
+      const hash = window.location.hash;
+      if (hash === '#privacy-policy') {
+        renderLegal('privacy');
+      } else if (hash === '#terms-of-service') {
+        renderLegal('terms');
+      } else {
+        closeLegalView(false);
+      }
+    }
+
+    window.addEventListener('hashchange', handleHashRouting);
+
+    // ---------- SCREENSHOT PREVIEW MODAL ----------
+    function openPreviewModal(appKey) {
+      currentPreviewApp = appKey;
+      currentPreviewSlide = 0;
+      renderPreviewSlide();
+      document.getElementById('previewModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function renderPreviewSlide() {
+      const app = appPreviews[currentPreviewApp];
+      if (!app) return;
+
+      document.getElementById('modalAppTitle').textContent = app.title;
+      document.getElementById('modalAppSubtitle').textContent = app.subtitle[currentLang];
+
+      const phoneEl = document.getElementById('modalPhoneScreen');
+      const slideHTML = app.slides[currentPreviewSlide][currentLang];
+
+      phoneEl.innerHTML = `
+        <div>
+          <!-- Phone Status Bar -->
+          <div class="flex items-center justify-between text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 mb-4 pb-2 border-b border-zinc-200 dark:border-zinc-800">
+            <span>19:09</span>
+            <div class="w-12 h-3 rounded-full bg-zinc-800 dark:bg-zinc-700"></div>
+            <span>5G • 98%</span>
+          </div>
+          ${slideHTML}
+        </div>
+        <div class="w-20 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mt-2"></div>
+      `;
+
+      // Controls
+      const controlsEl = document.getElementById('modalScreenControls');
+      controlsEl.innerHTML = app.slides.map((_, idx) => `
+        <button onclick="setPreviewSlide(${idx})" class="px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+          idx === currentPreviewSlide
+            ? 'bg-indigo-600 text-white'
+            : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+        }">
+          ${currentLang === 'tr' ? 'Ekran' : 'Screen'} ${idx + 1}
+        </button>
+      `).join('');
+    }
+
+    function setPreviewSlide(idx) {
+      currentPreviewSlide = idx;
+      renderPreviewSlide();
+    }
+
+    function closePreviewModal() {
+      document.getElementById('previewModal').classList.add('hidden');
+      document.body.style.overflow = '';
+      currentPreviewApp = null;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePreviewModal();
+    });
+
+    // ---------- CONTACT FORM HANDLER ----------
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const subject = document.getElementById('subject').value;
+      const message = document.getElementById('message').value.trim();
+
+      const feedback = document.getElementById('formFeedback');
+      feedback.textContent = i18n[currentLang].form_success;
+      feedback.classList.remove('hidden');
+
+      const mailtoSubject = encodeURIComponent(`[${subject}] ${name}`);
+      const mailtoBody = encodeURIComponent(`Gönderen: ${name} (${email})\n\n${message}`);
+      setTimeout(() => {
+        window.location.href = `mailto:iletisim@ihsandev.com?subject=${mailtoSubject}&body=${mailtoBody}`;
+      }, 600);
+    }
+
+    // ---------- INIT ----------
+    document.addEventListener('DOMContentLoaded', () => {
+      applyLanguage(currentLang);
+      handleHashRouting();
+    });
+  </script>
+</body>
+</html>
