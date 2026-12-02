@@ -1,0 +1,6 @@
+{
+  "name": "İhsan Zeki — Personal Portfolio, Running Log & Mobile Apps",
+  "description": "Minimalist bilingual personal website featuring biography, marathon and weekly running logs, mobile apps with privacy policies, and an interactive blog.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
